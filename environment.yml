@@ -1,0 +1,39 @@
+# name: indian-stt  # Commented out to use prefix-based environment
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - pytorch>=2.1.0
+  - torchaudio>=2.1.0
+  - cudatoolkit=11.8  # For GPU support, remove for CPU-only
+  - pip:
+    - -e .
+    - transformers>=4.35.0
+    - fastapi>=0.104.0
+    - uvicorn[standard]>=0.24.0
+    - pydantic>=2.5.0
+    - pydantic-settings>=2.1.0
+    - pyyaml>=6.0
+    - numpy>=1.24.0
+    - librosa>=0.10.1
+    - soundfile>=0.12.1
+    - python-multipart>=0.0.6
+    - httpx>=0.25.0
+    - jiwer>=3.0.3
+    - datasets>=2.14.0
+    - accelerate>=0.25.0
+    - sentencepiece>=0.1.99
+    - webrtcvad>=2.0.10
+    - typer>=0.9.0
+    - rich>=13.7.0
+    # Dev dependencies
+    - pytest>=7.4.3
+    - pytest-cov>=4.1.0
+    - pytest-asyncio>=0.21.1
+    - mypy>=1.7.0
+    - ruff>=0.1.6
+    - black>=23.11.0
+    - isort>=5.12.0

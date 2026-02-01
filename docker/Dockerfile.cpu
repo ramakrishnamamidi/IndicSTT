@@ -1,0 +1,41 @@
+# Dockerfile for CPU-only deployment
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    git \
+    ffmpeg \
+    libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy project files
+COPY pyproject.toml ./
+COPY src/ ./src/
+COPY README.md ./
+COPY LICENSE ./
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -e .
+
+# Create directories for models and logs
+RUN mkdir -p /app/models /app/logs
+
+# Expose API port
+EXPOSE 8000
+
+# Set environment variables
+ENV INDIAN_STT_INFERENCE__DEVICE=cpu
+ENV INDIAN_STT_MODEL__CACHE_DIR=/app/models
+ENV INDIAN_STT_LOGGING__FILE=/app/logs/app.log
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD python -c "import requests; requests.get('http://localhost:8000/v1/health').raise_for_status()"
+
+# Run the API server
+CMD ["indian-stt", "serve", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # CPU-only service
+  indian-stt-cpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.cpu
+    container_name: indian-stt-cpu
+    ports:
+      - "8000:8000"
+    volumes:
+      - models-cache:/app/models
+      - logs:/app/logs
+    environment:
+      - INDIAN_STT_INFERENCE__DEVICE=cpu
+      - INDIAN_STT_SERVER__WORKERS=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # GPU-accelerated service
+  indian-stt-gpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.gpu
+    container_name: indian-stt-gpu
+    ports:
+      - "8001:8000"
+    volumes:
+      - models-cache:/app/models
+      - logs:/app/logs
+    environment:
+      - INDIAN_STT_INFERENCE__DEVICE=cuda
+      - INDIAN_STT_MODEL__TORCH_DTYPE=float16
+      - INDIAN_STT_SERVER__WORKERS=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+volumes:
+  models-cache:
+  logs:

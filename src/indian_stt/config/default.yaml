@@ -1,0 +1,123 @@
+# Default configuration for Indian STT system
+
+model:
+  name: "vasista22/whisper-hindi-large-v2"
+  cache_dir: "./models"
+  revision: null
+  torch_dtype: "float32"
+  use_flash_attention: false
+
+inference:
+  device: "auto"
+  batch_size: 1
+  beam_size: 5
+  max_length: 448
+  use_vad: true
+  vad_threshold: 0.5
+  vad_frame_length: 30
+  chunk_length_s: 30.0
+  stride_length_s: 5.0
+  num_workers: 4
+
+training:
+  output_dir: "./checkpoints"
+  num_epochs: 10
+  batch_size: 16
+  eval_batch_size: 32
+  learning_rate: 0.0003
+  warmup_steps: 500
+  weight_decay: 0.01
+  gradient_accumulation_steps: 1
+  max_grad_norm: 1.0
+  mixed_precision: "fp16"
+  use_wandb: false
+  save_steps: 500
+  eval_steps: 500
+  logging_steps: 10
+  resume_from_checkpoint: null
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  max_upload_size: 104857600  # 100MB
+  request_timeout: 300
+  cors_origins:
+    - "*"
+  enable_docs: true
+  workers: 1
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: null
+  json_logs: false
+
+# Language configurations
+default_language: "hi"
+
+languages:
+  hi:
+    code: "hi"
+    name: "Hindi"
+    model: "vasista22/whisper-hindi-large-v2"
+    tokenizer: null
+    normalization_rules:
+      remove_punctuation: false
+      lowercase: false
+      remove_diacritics: false
+    punctuation_model: null
+  
+  ta:
+    code: "ta"
+    name: "Tamil"
+    model: "ai4bharat/indicwav2vec"
+    tokenizer: null
+    normalization_rules:
+      remove_punctuation: false
+      lowercase: false
+      remove_diacritics: false
+    punctuation_model: null
+  
+  te:
+    code: "te"
+    name: "Telugu"
+    model: "ai4bharat/indicwav2vec"
+    tokenizer: null
+    normalization_rules:
+      remove_punctuation: false
+      lowercase: false
+      remove_diacritics: false
+    punctuation_model: null
+  
+  mr:
+    code: "mr"
+    name: "Marathi"
+    model: "ai4bharat/indicwav2vec"
+    tokenizer: null
+    normalization_rules:
+      remove_punctuation: false
+      lowercase: false
+      remove_diacritics: false
+    punctuation_model: null
+  
+  bn:
+    code: "bn"
+    name: "Bengali"
+    model: "ai4bharat/indicwav2vec"
+    tokenizer: null
+    normalization_rules:
+      remove_punctuation: false
+      lowercase: false
+      remove_diacritics: false
+    punctuation_model: null
+  
+  gu:
+    code: "gu"
+    name: "Gujarati"
+    model: "ai4bharat/indicwav2vec"
+    tokenizer: null
+    normalization_rules:
+      remove_punctuation: false
+      lowercase: false
+      remove_diacritics: false
+    punctuation_model: null
