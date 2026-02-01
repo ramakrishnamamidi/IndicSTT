@@ -376,7 +376,7 @@ Please check individual model licenses before use in production.
 ## 📧 Contact
 
 - GitHub Issues: [github.com/ramakrishnamamidi/IndicSTT/issues](https://github.com/ramakrishnamamidi/IndicSTT/issues)
-- Email: [Your email or project email]
+- Email: [ramakrishnamamidi@gmail.com]
 
 ## ⭐ Star History
 
