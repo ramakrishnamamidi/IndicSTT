@@ -346,8 +346,8 @@ When the server is running, visit:
 
 ## 📖 Documentation
 
-- [Architecture Overview](docs/architecture.md) - System design and components
-- [API Reference](docs/api.md) - Complete API documentation
+- [Architecture Overview](docs/ARCHITECTURE.md) - System design and components
+- [API Reference](docs/api_usage.md) - Complete API documentation
 - [Training Guide](docs/training.md) - How to train custom models
 - [Deployment Guide](docs/deployment.md) - Production deployment tips
 

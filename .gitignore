@@ -77,6 +77,7 @@ logs/
 
 # Temporary files
 tmp_*
+tmp_rovodev_*
 .cache/
 
 # Docker
@@ -87,3 +88,6 @@ Thumbs.db
 
 #Docs
 dev_docs/
+
+# Sessions
+sessions_docs/
