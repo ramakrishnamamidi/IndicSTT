@@ -10,10 +10,11 @@ from pathlib import Path
 from typing import Optional
 
 import httpx
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 
 from indian_stt import __version__
 from indian_stt.config.settings import get_settings
@@ -111,6 +112,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Mount static files
+static_path = Path(__file__).parent / "static"
+if static_path.exists():
+    app.mount("/static", StaticFiles(directory=str(static_path)), name="static")
+
+# Setup templates
+templates_path = Path(__file__).parent / "templates"
+templates = Jinja2Templates(directory=str(templates_path))
 
 # Initialize transcription engine
 engine: Optional[TranscriptionEngine] = None
@@ -500,10 +510,20 @@ async def websocket_transcribe(websocket: WebSocket) -> None:
         logger.info("WebSocket connection closed")
 
 
-# Root endpoint - Redirect to UI
+# Root endpoint - Serve Web UI
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
-async def root():
+async def root(request: Request):
     """Root endpoint with web UI."""
+    return templates.TemplateResponse(
+        "index.html",
+        {"request": request, "version": __version__}
+    )
+
+
+# Legacy embedded UI endpoint (for reference - can be removed)
+@app.get("/legacy", response_class=HTMLResponse, include_in_schema=False)
+async def legacy_ui():
+    """Legacy embedded UI - kept for reference."""
     return """
 <!DOCTYPE html>
 <html lang="en">

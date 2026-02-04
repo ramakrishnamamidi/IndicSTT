@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Indian Speech-to-Text API - Convert audio to text in multiple Indian languages">
+    <meta name="keywords" content="speech-to-text, STT, Indian languages, Hindi, Tamil, Telugu, ASR">
+    <title>IndicSTT - Indian Speech-to-Text</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 IndicSTT</h1>
+            <p>Indian Speech-to-Text API <span class="badge" id="version">v{{ version }}</span></p>
+        </div>
+        
+        <div class="card">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="upload">📁 Upload File</button>
+                <button class="nav-tab" data-tab="url">🌐 From URL</button>
+                <button class="nav-tab" data-tab="record">🎤 Record Audio</button>
+                <button class="nav-tab" data-tab="about">ℹ️ About</button>
+            </div>
+            
+            <!-- Upload File Tab -->
+            <div id="upload-tab" class="tab-content active">
+                <form id="uploadForm">
+                    <div class="form-group">
+                        <label for="fileInput">Audio File</label>
+                        <div class="file-upload-area" id="dropZone">
+                            <div class="upload-icon">📁</div>
+                            <p><strong>Drop file here or click to browse</strong></p>
+                            <p class="file-hint">
+                                Supported: WAV, MP3, M4A, FLAC, OGG (Max 100MB)
+                            </p>
+                            <input type="file" id="fileInput" accept="audio/*" style="display: none;">
+                        </div>
+                        <div id="fileName" class="file-name"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="language">Language</label>
+                        <select id="language" name="language">
+                            <option value="">Auto-detect</option>
+                            <option value="hi">Hindi (हिन्दी)</option>
+                            <option value="ta">Tamil (தமிழ்)</option>
+                            <option value="te">Telugu (తెలుగు)</option>
+                            <option value="bn">Bengali (বাংলা)</option>
+                            <option value="mr">Marathi (मराठी)</option>
+                            <option value="gu">Gujarati (ગુજરાતી)</option>
+                            <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                            <option value="ml">Malayalam (മലയാളം)</option>
+                            <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
+                            <option value="or">Odia (ଓଡ଼ିଆ)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="beamSize">Beam Size (Higher = More Accurate, Slower)</label>
+                        <input type="number" id="beamSize" name="beam_size" value="5" min="1" max="20">
+                    </div>
+                    
+                    <button type="submit" id="submitBtn" class="btn-primary">
+                        🎯 Transcribe Audio
+                    </button>
+                </form>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Transcribing audio...</p>
+                </div>
+                
+                <div class="result-box" id="resultBox">
+                    <h3>📝 Transcription Result</h3>
+                    <div class="transcription-text" id="transcriptionText"></div>
+                    <div class="meta-info">
+                        <div class="meta-item">
+                            <span class="meta-label">Language:</span>
+                            <span id="resultLang"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Duration:</span>
+                            <span id="resultDuration"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Processing:</span>
+                            <span id="resultProcessing"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">RTF:</span>
+                            <span id="resultRTF"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="error-box" id="errorBox"></div>
+            </div>
+            
+            <!-- URL Tab -->
+            <div id="url-tab" class="tab-content">
+                <form id="urlForm">
+                    <div class="form-group">
+                        <label for="audioUrl">Audio URL</label>
+                        <input type="text" id="audioUrl" name="url" placeholder="https://example.com/audio.mp3" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="urlLanguage">Language</label>
+                        <select id="urlLanguage" name="language">
+                            <option value="">Auto-detect</option>
+                            <option value="hi">Hindi (हिन्दी)</option>
+                            <option value="ta">Tamil (தமிழ்)</option>
+                            <option value="te">Telugu (తెలుగు)</option>
+                            <option value="bn">Bengali (বাংলা)</option>
+                            <option value="mr">Marathi (मराठी)</option>
+                            <option value="gu">Gujarati (ગુજરાતી)</option>
+                            <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                            <option value="ml">Malayalam (മലയാളം)</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">🎯 Transcribe from URL</button>
+                </form>
+                
+                <div class="loading" id="urlLoading">
+                    <div class="spinner"></div>
+                    <p>Downloading and transcribing...</p>
+                </div>
+                
+                <div class="result-box" id="urlResultBox">
+                    <h3>📝 Transcription Result</h3>
+                    <div class="transcription-text" id="urlTranscriptionText"></div>
+                    <div class="meta-info">
+                        <div class="meta-item">
+                            <span class="meta-label">Language:</span>
+                            <span id="urlResultLang"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Duration:</span>
+                            <span id="urlResultDuration"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Processing:</span>
+                            <span id="urlResultProcessing"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="error-box" id="urlErrorBox"></div>
+            </div>
+            
+            <!-- Record Audio Tab -->
+            <div id="record-tab" class="tab-content">
+                <div class="record-container">
+                    <div class="form-group">
+                        <label for="recordLanguage">Language</label>
+                        <select id="recordLanguage" name="language">
+                            <option value="">Auto-detect</option>
+                            <option value="hi">Hindi (हिन्दी)</option>
+                            <option value="ta">Tamil (தமிழ்)</option>
+                            <option value="te">Telugu (తెలుగు)</option>
+                            <option value="bn">Bengali (বাংলা)</option>
+                            <option value="mr">Marathi (मराठी)</option>
+                            <option value="gu">Gujarati (ગુજરાતી)</option>
+                            <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                            <option value="ml">Malayalam (മലയാളം)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="microphone-controls">
+                        <button id="startRecording" class="btn-record">
+                            <span class="record-icon">🎤</span>
+                            <span>Start Recording</span>
+                        </button>
+                        <button id="stopRecording" class="btn-stop" disabled>
+                            <span class="stop-icon">⏹️</span>
+                            <span>Stop Recording</span>
+                        </button>
+                    </div>
+                    
+                    <div id="recordingStatus" class="recording-status"></div>
+                    
+                    <div class="audio-visualizer-container">
+                        <canvas id="audioVisualizer" width="800" height="100"></canvas>
+                    </div>
+                    
+                    <div class="partial-results-container">
+                        <h4>Real-time Transcription:</h4>
+                        <div id="partialResults" class="partial-results"></div>
+                    </div>
+                    
+                    <div class="result-box" id="recordResultBox">
+                        <h3>📝 Final Transcription</h3>
+                        <div class="transcription-text" id="recordTranscriptionText"></div>
+                        <button id="copyTranscript" class="btn-secondary">📋 Copy to Clipboard</button>
+                        <button id="downloadTranscript" class="btn-secondary">💾 Download</button>
+                    </div>
+                    
+                    <div class="error-box" id="recordErrorBox"></div>
+                </div>
+            </div>
+            
+            <!-- About Tab -->
+            <div id="about-tab" class="tab-content">
+                <h2>About IndicSTT</h2>
+                <p class="about-description">
+                    IndicSTT is a production-grade Speech-to-Text API specifically designed for Indian languages.
+                    It supports multiple languages and provides high-accuracy transcription using state-of-the-art models.
+                </p>
+                
+                <h3>Features</h3>
+                <ul class="feature-list">
+                    <li>✅ Support for 10+ Indian languages</li>
+                    <li>✅ Multiple audio format support (WAV, MP3, FLAC, etc.)</li>
+                    <li>✅ Real-time streaming transcription</li>
+                    <li>✅ Microphone recording with live transcription</li>
+                    <li>✅ GPU acceleration for faster processing</li>
+                    <li>✅ RESTful API and WebSocket streaming</li>
+                    <li>✅ Open source and customizable</li>
+                </ul>
+                
+                <h3>API Endpoints</h3>
+                <ul class="endpoint-list">
+                    <li><code>/v1/health</code> - Health check</li>
+                    <li><code>/v1/transcribe/file</code> - Upload and transcribe</li>
+                    <li><code>/v1/transcribe/url</code> - Transcribe from URL</li>
+                    <li><code>/v1/languages</code> - List supported languages</li>
+                    <li><code>/v1/stream</code> - WebSocket streaming</li>
+                </ul>
+                
+                <h3>Resources</h3>
+                <p class="resources">
+                    📚 <a href="/docs" target="_blank">API Documentation</a><br>
+                    📖 <a href="/redoc" target="_blank">ReDoc Documentation</a><br>
+                    🐙 <a href="https://github.com/ramakrishnamamidi/IndicSTT" target="_blank">GitHub Repository</a>
+                </p>
+            </div>
+        </div>
+        
+        <div class="links">
+            <a href="/docs">📚 API Docs</a>
+            <a href="/redoc">📖 ReDoc</a>
+            <a href="https://github.com/ramakrishnamamidi/IndicSTT" target="_blank">🐙 GitHub</a>
+        </div>
+    </div>
+    
+    <script src="/static/js/main.js"></script>
+    <script src="/static/js/uploader.js"></script>
+    <script src="/static/js/recorder.js"></script>
+    <script src="/static/js/websocket.js"></script>
+</body>
+</html>
