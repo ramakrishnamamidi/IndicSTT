@@ -34,7 +34,8 @@ setup_logging()
 logger = get_logger(__name__)
 
 # Load settings
-settings = get_settings()
+default_config = Path(__file__).parent.parent / "config" / "default.yaml"
+settings = get_settings(default_config if default_config.exists() else None)
 
 # Initialize app
 app = FastAPI(
